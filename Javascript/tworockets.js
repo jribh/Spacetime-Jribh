@@ -23,7 +23,7 @@ async function spacetimeSpeedometer() {
         .append('svg')
         .attr('width', 500)
         .attr('height', 100)
-        .style("margin-top", -20)
+        .call(Viz.fitSvg, "15 10 490 66", "0 20 500 80")
         .append('g')
         .attr('transform', 'translate(30,30)')
         .call(slider);
@@ -56,13 +56,14 @@ async function spacetimeSpeedometer() {
                         .append("svg")
                         .attr("width", dimensions.width)
                         .attr("height", dimensions.height)
-                        .style("margin", "-50");
+                        .call(Viz.fitSvg, "0 80 530 480", "50 50 500 500");
 
         const sliderWrapper = d3
                         .select("#hoverRect")
                         .append("svg")
                         .attr("width", 500)
-                        .attr("height", 40);
+                        .attr("height", 40)
+                        .call(Viz.fitSvg, "15 0 490 40");
 
         const bounds = wrapper
                     .append("g")

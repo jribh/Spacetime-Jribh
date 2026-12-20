@@ -34,7 +34,7 @@ var sliderSvg = d3.select('#slider-tube')
     .append('svg')
     .attr('width', dimensions.width)
     .attr('height', 100)
-    .style("transform", 25)
+    .call(Viz.fitSvg, "-8 0 508 60")
     .append('g')
     .style('transform', `translate(${dimensions.margin.left}px,${dimensions.margin.top/6}px)`)
     .call(slider);
@@ -51,7 +51,8 @@ const wrapperLeft = d3
                     .select("#photontubecontainerstationary")
                     .append("svg")
                     .attr("width", dimensions.width/2)
-                    .attr("height", dimensions.height);
+                    .attr("height", dimensions.height)
+                    .call(Viz.fitSvg, "70 36 130 494");
 
 const boundsLeft = wrapperLeft
                   .append("g")
@@ -64,7 +65,8 @@ const wrapper = d3
                    .select("#photontubecontainer")
                    .append("svg")
                    .attr("width", dimensions.width)
-                   .attr("height", dimensions.height);
+                   .attr("height", dimensions.height)
+                   .call(Viz.fitSvg, "-8 36 508 494");
 
 const bounds = wrapper
                   .append("g")
@@ -93,12 +95,12 @@ var verLine = bounds.append('line')
 var leftText = wrapperLeft.append('text')
             .attr('x', dimensions.margin.left)
             .attr('y', dimensions.margin.top - 20)
-            .text("FOR : Traveller");
+            .html('<tspan class="wide-only">FOR : </tspan>Traveller');
 
 var rightText = wrapper.append('text')
             .attr('x', 20)
             .attr('y', dimensions.margin.top - 20)
-            .text("FOR : Outsider");
+            .html('<tspan class="wide-only">FOR : </tspan>Outsider');
 
 // rectangle
 

@@ -48,7 +48,7 @@ async function embeddingAppleFunction() {
         .append('svg')
         .attr('width', dimensions.width)
         .attr('height', 100)
-        .style("transform", 25)
+        .call(Viz.fitSvg, "50 0 352 62")
         .append('g')
         .style('transform', `translate(${dimensions.margin.left}px,${dimensions.margin.top/6}px)`)
         .call(sliderMass);
@@ -60,7 +60,8 @@ async function embeddingAppleFunction() {
                     .select("#apple-div")
                     .append("svg")
                     .attr("width", dimensions.width)
-                    .attr("height", dimensions.height/4.5);
+                    .attr("height", dimensions.height/4.5)
+                    .call(Viz.fitSvg);
 
     const boundsApple = wrapperApple
                   .append("g")
@@ -72,7 +73,7 @@ async function embeddingAppleFunction() {
                   .attr('y', -85)
                   .attr('width', 60)
                   .attr('height', 60)
-                  .attr("xlink:href", "Javascript/Assets/PNGs/Apple.png")
+                  .attr("xlink:href", "Javascript/Assets/PNGs/Apple.webp")
 
     // animating falling apple
 
@@ -88,8 +89,9 @@ async function embeddingAppleFunction() {
 
     const rendererEmbedding = new THREE.WebGLRenderer({antialias : true});
 
-    rendererEmbedding.setSize(dimensions.width, dimensions.height - dimensions.margin.top - dimensions.margin.bottom);
     embeddingDiv.appendChild(rendererEmbedding.domElement);
+
+    Viz.fitCanvas(embeddingDiv, dimensions.width, dimensions.height - dimensions.margin.top - dimensions.margin.bottom, [rendererEmbedding]);
 
     const lightsEmbedding = new THREE.HemisphereLight(0xFFFFFF, 1);
     sceneEmbedding.add(lightsEmbedding);
@@ -103,6 +105,9 @@ async function embeddingAppleFunction() {
 
     const controls = new THREE.OrbitControls(cameraEmbedding, rendererEmbedding.domElement);
     controls.enableZoom = false;
+    controls.enableKeys = false; // the arrow keys scroll the page
+
+    Viz.letPageScroll(embeddingDiv);
 
     // vector for surface
 
@@ -184,8 +189,14 @@ async function embeddingAppleFunction() {
 
     // rendering function sphere
 
+    const onScreen = Viz.onScreen(embeddingDiv);
+
     function animateEmbedding() {
+
         requestAnimationFrame(animateEmbedding);
+
+        if(!onScreen()) return;
+
         rendererEmbedding.render(sceneEmbedding , cameraEmbedding);
 
     }

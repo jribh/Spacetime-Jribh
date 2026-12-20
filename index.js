@@ -94,7 +94,7 @@ function mainPage() {
     let bannerBlue3Bottom = document.querySelector("#banner-blue-3-bottom");
     let bannerBlue2Bottom = document.querySelector("#banner-blue-2-bottom");
 
-    fireTrailSvg.style.height = 10;
+    fireTrailSvg.style.height = "10px";
 
     let topReduce, t, t2, t3, t4;
 
@@ -104,20 +104,22 @@ function mainPage() {
 
         // val is 0.001 to 1
 
-        bannerCircleSvg.style.width = 28.808 * val * 2 + 28.808;
-        bannerCircleSvg.style.height = 28.808 * val * 2 + 28.808;
+        bannerCircleSvg.style.width = `${28.808 * val * 2 + 28.808}px`;
+        bannerCircleSvg.style.height = `${28.808 * val * 2 + 28.808}px`;
 
         topReduce = (28.808 * val * 2 + 28.808) / 2;
 
-        bannerFireCircle.style.top = `${240 - topReduce}px`;
-        bannerFireCircle.style.right = `${56.25-val*2}%`;
+        // positions are from the rocket's centre (#banner-ship)
+
+        bannerFireCircle.style.top = `${-topReduce}px`;
+        bannerFireCircle.style.right = `${90 - 28.8 * val}px`;
 
         // fire trail
 
-        fireTrailSvg.style.height = 10 + 10 * val;
+        fireTrailSvg.style.height = `${10 + 10 * val}px`;
 
-        bannerFireTrail.style.top = `${232 - ((5 + 10 * val) * val) / 4}px`
-        bannerFireTrail.style.right = `${57-val}%`;
+        bannerFireTrail.style.top = `${-8 - ((5 + 10 * val) * val) / 4}px`
+        bannerFireTrail.style.right = `${101 - 14.4 * val}px`;
 
         // rocket
 
@@ -140,7 +142,9 @@ function mainPage() {
 
         t4 = -9.595 * val + 12.095;
 
-        starsDiv.style.animation = `wave ${t}s linear infinite`;
+        // the stars' picture is longer than the waves', so it takes longer to pass at the same speed
+
+        starsDiv.style.animation = `wave ${t * 3742 / 1920}s linear infinite`;
 
         // divs
 
@@ -157,88 +161,32 @@ function mainPage() {
 
     // top banner ends
 
-    // opacity when scrolled into view
+    // Text darkens as it's scrolled into view. Each topic (.reveal) does so on its own, all of them as their top passes
+    // the same line, 65% of the way down the screen, and fades again if scrolled back below it. The observer keeps up with
+    // any change of screen size; its tall top margin counts everything above the line as read, however fast the page got there.
 
-    let leftAlignedText = document.querySelectorAll(".left-aligned-text");
+    let revealObserver = new IntersectionObserver(function(entries) {
 
-    let viewportHeight = window.innerHeight;
+        entries.forEach((entry) => entry.target.classList.toggle("in-view", entry.isIntersecting));
 
-    let textBoxesYHeighArray = [];
+    }, { rootMargin : "1000000px 0px -35% 0px" });
 
-    document.addEventListener("scroll", function() {
+    document.querySelectorAll(".reveal").forEach((text) => revealObserver.observe(text));
 
-        for(let i=0; i<leftAlignedText.length; i++) {
+    // the videos behind the big words only play while they're on the screen
 
-            textBoxesYHeighArray[i] = leftAlignedText[i].getBoundingClientRect().top;
+    let videoObserver = new IntersectionObserver(function(entries) {
 
-            if(textBoxesYHeighArray[i]/viewportHeight < 0.65) {
+        entries.forEach((entry) => {
 
-                leftAlignedText[i].style.opacity = 1;
-                leftAlignedText[i].style.transition = "opacity 0.25s"
-    
-            } else {
-    
-                leftAlignedText[i].style.opacity = 0.2;
-    
-            }
+            if(entry.isIntersecting) entry.target.play().catch(() => {});
+            else entry.target.pause();
 
-        }
+        })
 
-    })
+    }, { rootMargin : "200px 0px" });
 
-    // right aligned text
-
-    let rightAlignedText = document.querySelectorAll(".right-aligned-text");
-
-    let textBoxesYHeighArrayRight = [];
-
-    document.addEventListener("scroll", function() {
-
-        for(let i=0; i<leftAlignedText.length; i++) {
-
-            textBoxesYHeighArrayRight[i] = rightAlignedText[i].getBoundingClientRect().top;
-
-            if(textBoxesYHeighArrayRight[i]/viewportHeight < 0.65) {
-
-                rightAlignedText[i].style.opacity = 1;
-                rightAlignedText[i].style.transition = "opacity 0.25s"
-    
-            } else {
-    
-                rightAlignedText[i].style.opacity = 0.2;
-    
-            }
-
-        }
-
-    })
-
-    // photon tube text
-
-    let photonTubeParagraphs = document.querySelectorAll(".photon-tube-para");
-
-    let paraHeights = [];
-
-    document.addEventListener("scroll", function() {
-
-        for(let i=0; i<photonTubeParagraphs.length; i++) {
-
-            paraHeights[i] = photonTubeParagraphs[i].getBoundingClientRect().top;
-
-            if(paraHeights[i]/viewportHeight < 0.7) {
-
-                photonTubeParagraphs[i].style.opacity = 1;
-                photonTubeParagraphs[i].style.transition = "opacity 0.25s"
-    
-            } else {
-    
-                photonTubeParagraphs[i].style.opacity = 0.2;
-    
-            }
-
-        }
-
-    })
+    document.querySelectorAll(".video-container video").forEach((video) => videoObserver.observe(video));
 
 }
 

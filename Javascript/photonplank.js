@@ -49,7 +49,7 @@ var sliderSvg = d3.select('#slider-plank')
     .append('svg')
     .attr('width', 500)
     .attr('height', 100)
-    .style("margin-top", -20)
+    .call(Viz.fitSvg, "10 10 330 66", "0 20 500 80")
     .append('g')
     .attr('transform', 'translate(30,30)')
     .call(slider);
@@ -59,7 +59,8 @@ var timeDiv = d3
                     .select("#through-time")
                     .append("svg")
                     .attr("width", dimensions.timeDiv.width)
-                    .attr("height", dimensions.timeDiv.height);
+                    .attr("height", dimensions.timeDiv.height)
+                    .call(Viz.fitSvg, "30 4 684 442");
 
 timeDiv.append('rect')
             .attr('x', dimensions.padding.left)
@@ -110,12 +111,12 @@ var bottomLine = timeDiv.append('line')
 var leftText = timeDiv.append('text')
             .attr('x', dimensions.padding.left + 10)
             .attr('y', dimensions.padding.top - 20)
-            .text("Frame of Reference : Traveller");
+            .html('<tspan class="wide-only">Frame of Reference : </tspan>Traveller');
 
 var rightText = timeDiv.append('text')
             .attr('x', 2*dimensions.padding.left + 10 + dimensions.rect.width)
             .attr('y', dimensions.padding.top - 20)
-            .text("Frame of Reference : Outsider");
+            .html('<tspan class="wide-only">Frame of Reference : </tspan>Outsider');
 
 // right label simultaneity
 
@@ -775,9 +776,12 @@ if(val<0.025) {
 
 else {
     
+    // beside its bracket; on phones, where there's no room there, below the drawing
+
     simulText
-            .attr('x', ((2*dimensions.rect.width)+2*dimensions.padding.left + movement/2) + plankX + 30)
-            .attr('y', ((leftLineY2 / 2) + dimensions.padding.top / 2))
+            .attr('x', Viz.phone.matches ? 710 : ((2*dimensions.rect.width)+2*dimensions.padding.left + movement/2) + plankX + 30)
+            .attr('y', Viz.phone.matches ? 436 : ((leftLineY2 / 2) + dimensions.padding.top / 2))
+            .attr('text-anchor', Viz.phone.matches ? 'end' : 'start')
             .style("opacity", "100%")
             .text("Break in simultaneity");
 

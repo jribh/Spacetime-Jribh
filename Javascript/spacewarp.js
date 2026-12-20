@@ -52,7 +52,7 @@ async function embeddingGravity() {
         .append('svg')
         .attr('width', dimensions.width)
         .attr('height', 100)
-        .style("transform", 25)
+        .call(Viz.fitSvg, "50 0 352 62")
         .append('g')
         .style('transform', `translate(${dimensions.margin.left}px,${dimensions.margin.top/6}px)`)
         .call(sliderMass);
@@ -67,7 +67,6 @@ async function embeddingGravity() {
 
         const rendererSphere = new THREE.WebGLRenderer({antialias : true});
 
-        rendererSphere.setSize(dimensions.width, dimensions.height - 2*dimensions.margin.top - 2*dimensions.margin.bottom);
         embeddingMassWarp.appendChild(rendererSphere.domElement);
 
         const lightsSphere = new THREE.HemisphereLight(0xFFFFFF, 1);
@@ -105,11 +104,12 @@ async function embeddingGravity() {
 
         // renderer for labels
 
-        labelRendererSphere = new THREE.CSS2DRenderer();
-        labelRendererSphere.setSize( dimensions.width, dimensions.height - 2*dimensions.margin.top - 2*dimensions.margin.bottom );
+        const labelRendererSphere = new THREE.CSS2DRenderer();
         labelRendererSphere.domElement.style.position = 'absolute';
         labelRendererSphere.domElement.style.top = '0';
         embeddingMassWarp.appendChild( labelRendererSphere.domElement );
+
+        Viz.fitCanvas(embeddingMassWarp, dimensions.width, dimensions.height - 2*dimensions.margin.top - 2*dimensions.margin.bottom, [rendererSphere, labelRendererSphere]);
 
         // // orbit controls 2
 
@@ -118,9 +118,14 @@ async function embeddingGravity() {
 
         // rendering function sphere
 
+        const onScreen = Viz.onScreen(document.querySelector("#sticky-viz-20"));
+
         function animateSphere() {
 
             requestAnimationFrame(animateSphere);
+
+            if(!onScreen()) return;
+
             rendererSphere.render(sceneSphere,cameraSphere);
 
             labelRendererSphere.render(sceneSphere, cameraSphere);
@@ -147,13 +152,15 @@ async function embeddingGravity() {
 
         const controls = new THREE.OrbitControls(cameraDualEmbedding, rendererDualEmbedding.domElement);
         controls.enableZoom = false;
+        controls.enableKeys = false; // the arrow keys scroll the page
+
+        Viz.letPageScroll(embeddingTimeWarp);
 
         // camera position
 
         cameraDualEmbedding.position.set(-10,35,80);
         controls.update();
 
-        rendererDualEmbedding.setSize(dimensions.width, dimensions.height-dimensions.margin.top);
         embeddingTimeWarp.appendChild(rendererDualEmbedding.domElement);
 
         const lightsDualEmbedding = new THREE.HemisphereLight(0xFFFFFF, 0);
@@ -335,24 +342,29 @@ async function embeddingGravity() {
 
         // rendering function 
 
-        timeEmbedding = 0;
+        let timeEmbedding = 0;
 
         // renderer for labels
 
-        labelRendererEmbeddings = new THREE.CSS2DRenderer();
-        labelRendererEmbeddings.setSize( dimensions.width, dimensions.height-dimensions.margin.top );
+        const labelRendererEmbeddings = new THREE.CSS2DRenderer();
         labelRendererEmbeddings.domElement.style.position = 'absolute';
         labelRendererEmbeddings.domElement.style.top = '0';
         embeddingTimeWarp.appendChild( labelRendererEmbeddings.domElement );
+
+        Viz.fitCanvas(embeddingTimeWarp, dimensions.width, dimensions.height-dimensions.margin.top, [rendererDualEmbedding, labelRendererEmbeddings]);
 
         // orbit controls 2
 
                 const controls2 = new THREE.OrbitControls(cameraDualEmbedding, labelRendererEmbeddings.domElement);
                 controls2.enableZoom = false;
+                controls2.enableKeys = false; // the arrow keys scroll the page
 
         function animateDualEmbedding() {
 
             requestAnimationFrame(animateDualEmbedding);
+
+            if(!onScreen()) return;
+
             controls.update();
 
             seekAnimationTime(mixer, timeEmbedding);

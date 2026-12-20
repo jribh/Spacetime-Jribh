@@ -31,7 +31,8 @@ async function embeddingGeodesics() {
                     .select("#apple-div-geodesics")
                     .append("svg")
                     .attr("width", dimensions.width)
-                    .attr("height", dimensions.height/4.5);
+                    .attr("height", dimensions.height/4.5)
+                    .call(Viz.fitSvg);
 
     const boundsApple = wrapperApple
                   .append("g")
@@ -43,7 +44,7 @@ async function embeddingGeodesics() {
                   .attr('y', -85)
                   .attr('width', 60)
                   .attr('height', 60)
-                  .attr("xlink:href", "Javascript/Assets/PNGs/Apple.png")
+                  .attr("xlink:href", "Javascript/Assets/PNGs/Apple.webp")
 
     // three.js canvas for embedding
 
@@ -55,7 +56,6 @@ async function embeddingGeodesics() {
 
     const rendererEmbedding = new THREE.WebGLRenderer({antialias : true});
 
-    rendererEmbedding.setSize(dimensions.width, dimensions.height - dimensions.margin.top - dimensions.margin.bottom);
     embeddingGeodesicsDiv.appendChild(rendererEmbedding.domElement);
 
     const lightsEmbedding = new THREE.HemisphereLight(0xFFFFFF, 1);
@@ -70,10 +70,15 @@ async function embeddingGeodesics() {
 
     const controls = new THREE.OrbitControls(cameraEmbedding, rendererEmbedding.domElement);
     controls.enableZoom = false;
+    controls.enableKeys = false; // the arrow keys scroll the page
+
+    Viz.letPageScroll(embeddingGeodesicsDiv);
 
     // vector for surface
 
     let b = 1.85;
+
+    let labelRendererEmbeddings;
 
     embeddingFunction(b);
     
@@ -180,15 +185,17 @@ async function embeddingGeodesics() {
         // renderer for labels
 
         labelRendererEmbeddings = new THREE.CSS2DRenderer();
-        labelRendererEmbeddings.setSize( dimensions.width, dimensions.height - dimensions.margin.top - dimensions.margin.bottom );
         labelRendererEmbeddings.domElement.style.position = 'absolute';
         labelRendererEmbeddings.domElement.style.top = '0';
         embeddingGeodesicsDiv.appendChild( labelRendererEmbeddings.domElement );
+
+        Viz.fitCanvas(embeddingGeodesicsDiv, dimensions.width, dimensions.height - dimensions.margin.top - dimensions.margin.bottom, [rendererEmbedding, labelRendererEmbeddings]);
 
         // orbit controls 2
 
         const controls2 = new THREE.OrbitControls(cameraEmbedding, labelRendererEmbeddings.domElement);
         controls2.enableZoom = false;
+        controls2.enableKeys = false; // the arrow keys scroll the page
 
         //load geodesic
 
@@ -282,25 +289,20 @@ async function embeddingGeodesics() {
 
     // rendering function 
 
+    const onScreen = Viz.onScreen(embeddingGeodesicsDiv);
+
     function animateEmbedding() {
 
         requestAnimationFrame(animateEmbedding);
+
+        if(!onScreen()) return;
+
         rendererEmbedding.render(sceneEmbedding , cameraEmbedding);
-
-    }
-
-    animateEmbedding();     
-    
-    function animateLabels() {
-
-        // label time embedding
-        requestAnimationFrame(animateEmbedding);
-
         labelRendererEmbeddings.render(sceneEmbedding, cameraEmbedding);
 
     }
 
-    animateLabels();
+    animateEmbedding();
 
 }
 

@@ -40,7 +40,7 @@ async function rotatingDisc() {
         .append('svg')
         .attr('width', 500)
         .attr('height', 100)
-        .style("margin-top", -30)
+        .call(Viz.fitSvg, "50 10 400 62", "0 30 500 70")
         .append('g')
         .attr('transform', 'translate(70,30)')
         .call(slider);
@@ -50,7 +50,8 @@ async function rotatingDisc() {
                         .select("#rotating-disc")
                         .append("svg")
                         .attr("width", dimensions.rotatingDiscDiv.width)
-                        .attr("height", dimensions.rotatingDiscDiv.height);
+                        .attr("height", dimensions.rotatingDiscDiv.height)
+                        .call(Viz.fitSvg, "82 34 512 432");
     
    rotatingDiscDiv.append('circle')
                 .attr('cx', dimensions.rotatingDiscDiv.width/2)

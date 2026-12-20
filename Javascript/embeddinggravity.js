@@ -79,7 +79,7 @@ async function embeddingGravity() {
         .append('svg')
         .attr('width', dimensions.width)
         .attr('height', 80)
-        .style("transform", 25)
+        .call(Viz.fitSvg, "15 0 375 52")
         .append('g')
         .style('transform', `translate(${dimensions.margin.left/2}px,${dimensions.margin.top/6}px)`)
         .call(sliderMass);
@@ -88,7 +88,7 @@ async function embeddingGravity() {
         .append('svg')
         .attr('width', dimensions.width)
         .attr('height', 80)
-        .style("transform", 25)
+        .call(Viz.fitSvg, "15 0 375 52")
         .append('g')
         .style('transform', `translate(${dimensions.margin.left/2}px,${dimensions.margin.top/6}px)`)
         .call(sliderRadius);
@@ -103,7 +103,6 @@ async function embeddingGravity() {
 
         const rendererSphere = new THREE.WebGLRenderer({antialias : true});
 
-        rendererSphere.setSize(dimensions.width, dimensions.height - 3*dimensions.margin.top - 3*dimensions.margin.bottom);
         embeddingMassDiv.appendChild(rendererSphere.domElement);
 
         const lightsSphere = new THREE.HemisphereLight(0xFFFFFF, 1);
@@ -165,13 +164,15 @@ async function embeddingGravity() {
 
         const controls = new THREE.OrbitControls(cameraDualEmbedding, rendererDualEmbedding.domElement);
         controls.enableZoom = false;
+        controls.enableKeys = false; // the arrow keys scroll the page
+
+        Viz.letPageScroll(embeddingDualDiv);
 
         // camera position
 
         cameraDualEmbedding.position.set(0,0,60);
         controls.update();
 
-        rendererDualEmbedding.setSize(dimensions.width, dimensions.height - 2*dimensions.margin.top - 2*dimensions.margin.bottom);
         embeddingDualDiv.appendChild(rendererDualEmbedding.domElement);
 
         const lightsDualEmbedding = new THREE.HemisphereLight(0xFFFFFF, 1);
@@ -241,11 +242,16 @@ async function embeddingGravity() {
 
         // rendering function 
 
-        timeEmbedding = 0;
+        let timeEmbedding = 0;
+
+        const onScreen = Viz.onScreen(document.querySelector("#sticky-viz-18"));
 
         function animateDualEmbedding() {
 
             requestAnimationFrame(animateDualEmbedding);
+
+            if(!onScreen()) return;
+
             controls.update();
 
             // var delta = clock.getDelta();
@@ -298,11 +304,12 @@ async function embeddingGravity() {
     sRadiusDynLabel.position.set( 50, 50, 0 );
     circleS.add( sRadiusDynLabel );
 
-    labelRenderer = new THREE.CSS2DRenderer();
-    labelRenderer.setSize( dimensions.width, dimensions.height - 3*dimensions.margin.top - 3*dimensions.margin.bottom );
+    const labelRenderer = new THREE.CSS2DRenderer();
     labelRenderer.domElement.style.position = 'absolute';
-    labelRenderer.domElement.style.top = '-50px';
+    labelRenderer.domElement.style.top = '-25%';
     embeddingMassDiv.appendChild( labelRenderer.domElement );
+
+    Viz.fitCanvas(embeddingMassDiv, dimensions.width, dimensions.height - 3*dimensions.margin.top - 3*dimensions.margin.bottom, [rendererSphere, labelRenderer]);
 
     //event horizon label
 
@@ -505,22 +512,27 @@ async function embeddingGravity() {
         
     })    
 
-    EHlabelRenderer = new THREE.CSS2DRenderer();
-    EHlabelRenderer.setSize( dimensions.width, dimensions.height - 2*dimensions.margin.top - 2*dimensions.margin.bottom );
+    const EHlabelRenderer = new THREE.CSS2DRenderer();
     EHlabelRenderer.domElement.style.position = 'absolute';
     EHlabelRenderer.domElement.style.top = '0';
     embeddingDualDiv.appendChild( EHlabelRenderer.domElement );
+
+    Viz.fitCanvas(embeddingDualDiv, dimensions.width, dimensions.height - 2*dimensions.margin.top - 2*dimensions.margin.bottom, [rendererDualEmbedding, EHlabelRenderer]);
 
     // orbit controls 2
 
             const controls2 = new THREE.OrbitControls(cameraDualEmbedding, EHlabelRenderer.domElement);
             controls2.enableZoom = false;
+            controls2.enableKeys = false; // the arrow keys scroll the page
 
     // rendering function sphere
 
             function animateSphere() {
 
                 requestAnimationFrame(animateSphere);
+
+                if(!onScreen()) return;
+
                 rendererSphere.render(sceneSphere,cameraSphere);
     
                 labelRenderer.render(sceneSphere, cameraSphere);

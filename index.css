@@ -50,6 +50,18 @@ html, body {
     overflow-x: hidden;
 }
 
+/* clip, where supported, hides what runs past the sides without making the body a scroller of its own */
+
+@supports (overflow-x: clip) {
+    html {
+        overflow-x: visible;
+    }
+
+    body {
+        overflow-x: clip;
+    }
+}
+
 #title-container {
     margin:6em 25vw 0 25vw;
 }
@@ -73,7 +85,8 @@ html, body {
 /* top banner */
 
 #top-banner {
-    width:100vw;
+    width:100%;
+    overflow:hidden;
     margin: 2em 0 2em 0;
     background-color: #CCD7E3;
     /* border:1px solid black; */
@@ -108,10 +121,11 @@ html, body {
 
 #stars-div {
     background: url(Assets/SVGs/stars.svg) repeat;
-    animation: wave 24s linear infinite;
+    --wave: 3742px;
+    animation: wave 46.8s linear infinite;
     position:absolute;
-    height:30em;
-    width:7680px;
+    height:100%;
+    width:calc(100% + var(--wave));
     z-index: 0;
 }
 
@@ -131,51 +145,56 @@ html, body {
 }
 
 #banner-blue-2-top, #banner-blue-3-top, #banner-white-top, #banner-blue-2-bottom, #banner-blue-3-bottom, #banner-white-bottom {
+    --wave: 1920px;
     position:absolute;
     height:149.671px;
-    width:100vw;
 }
 
 #banner-blue-2-top {
     background: url(Assets/SVGs/top-dark-blue.svg) repeat-x;
+    background-size: var(--wave) auto;
 
     z-index: 1;
-    width: 7680px;    
+    width: calc(100% + var(--wave));
     animation: wave 16s linear infinite;
 }
 
 #banner-blue-3-top {
     background: url(Assets/SVGs/top-light-blue.svg) repeat-x;
+    background-size: var(--wave) auto;
     z-index:2;
 
-    width: 7680px;    
+    width: calc(100% + var(--wave));
     animation: wave 10s linear infinite;
 }
 
 #banner-white-top {
     background: url(Assets/SVGs/top-white.svg) repeat-x;
+    background-size: var(--wave) auto;
     z-index:3;
 
-    width: 7680px;    
+    width: calc(100% + var(--wave));
     animation: wave 7s linear infinite;
 }
 
 #banner-blue-2-bottom {
     background: url(Assets/SVGs/bottom-dark-blue.svg) repeat-x;
     background-position: bottom;
+    background-size: var(--wave) auto;
     bottom:0;
     position:absolute;
     display:flex;
     flex-direction: column;
     justify-content: flex-end;
 
-    width: 7680px;    
+    width: calc(100% + var(--wave));
     animation: wave 16s linear infinite;
 }
 
 #banner-blue-3-bottom {
     background: url(Assets/SVGs/bottom-light-blue.svg) repeat-x;
     background-position: bottom;
+    background-size: var(--wave) auto;
     z-index:2;
     bottom:0;
     position:absolute;
@@ -183,13 +202,14 @@ html, body {
     flex-direction: column;
     justify-content: flex-end;
 
-    width: 7680px;    
+    width: calc(100% + var(--wave));
     animation: wave 10s linear infinite;
 }
 
 #banner-white-bottom {
     background: url(Assets/SVGs/bottom-white.svg) repeat-x;
     background-position: bottom;
+    background-size: var(--wave) auto;
     z-index:3;
     bottom:0;
     position:absolute;
@@ -197,31 +217,42 @@ html, body {
     flex-direction: column;
     justify-content: flex-end;
 
-    width: 7680px;    
+    width: calc(100% + var(--wave));
     animation: wave 7s linear infinite;
 }
 
+/* along by one length of the picture (--wave), so the end of a round meets the start */
+
 @keyframes wave {
     0% {
-      margin-left: 0;
+      transform: translate3d(0, 0, 0);
     }
     100% {
-      margin-left: -1920px;
+      transform: translate3d(calc(var(--wave) * -1), 0, 0);
     }
 }
 
 /* rocket */
 
+/* the rocket, its flame and trail, all placed from the banner's centre so they stay together at any width */
+
+#banner-ship {
+    position:absolute;
+    top:50%;
+    left:50%;
+    width:0;
+    height:0;
+    z-index:2;
+}
+
 #banner-rocket {
-    height:100px;
-    width:100px;
-    margin:0 auto;
-    display:flex;
-    align-items: center;
-    justify-content: center;
+    position:absolute;
+    transform:translate(-50%, -50%);
+    z-index:5;
 }
 
 #rocket-png-banner {
+    display:block;
     height:auto;
     width:350px;
     user-select: none;
@@ -240,15 +271,19 @@ html, body {
 
 #banner-fire-trail {
     position:absolute;
-    top:232px;
-    right:57%;
+    top:-8px;
+    right:101px;
     z-index: 2;
+}
+
+#fire-trail-svg {
+    height:10px;
 }
 
 #banner-fire-circle {
     position:absolute;
-    top:226px;
-    right:56.25%;
+    top:-14px;
+    right:90px;
     z-index: 1;
 }
 
@@ -353,8 +388,36 @@ html, body {
 
 .left-aligned-text, .right-aligned-text {
     width:21em;
-    opacity : 0.2;
 	overflow : auto;
+}
+
+/* faint until scrolled into view (index.js) */
+
+.reveal {
+    opacity : 0.2;
+    transition : opacity 0.25s;
+}
+
+.reveal.in-view {
+    opacity : 1;
+}
+
+/* drawings scale down to their column */
+
+.left-aligned-viz svg, .right-aligned-viz svg, .photon-tube-viz svg {
+    max-width:100%;
+    height:auto;
+}
+
+.left-aligned-viz > div, .right-aligned-viz > div, .photon-tube-viz > div {
+    min-width:0;
+    max-width:100%;
+}
+
+/* words that depend on the layout: the drawing beside the text, or under it */
+
+.when-stacked {
+    display:none;
 }
 
 .left-aligned-viz, .right-aligned-viz {
@@ -433,7 +496,7 @@ html, body {
     font-weight:900;
     margin:0.4em 0;
     letter-spacing: 0.2em;
-    background-image: url("Assets/color-clip.png");
+    background-image: url("Assets/color-clip.webp");
     -webkit-text-fill-color: transparent;
     -webkit-background-clip: text;
 } */
@@ -495,14 +558,15 @@ html, body {
     width:11201.81px;
     height:20em;
     background: url(Assets/SVGs/light-propagation-png.png) repeat-x;
+    --wave: 1500px;
     background-position: left center;
-    background-size: 1500px;
+    background-size: var(--wave);
     z-index: -1;
 
     display:flex;
     justify-content: space-between;
 
-    animation: wave2 50s linear infinite;
+    animation: wave2 53.6s linear infinite;
     transform : translate3d(0,0,0);
 }
 
@@ -527,8 +591,7 @@ html, body {
       background-position: 0 center;
     }
     100% {
-      /* margin-left: -5600.9px; */
-      background-position: -5600.9px center;
+      background-position: calc(var(--wave) * -4) center;
     }
 }
 
@@ -718,7 +781,7 @@ html, body {
 /* bottom bar */
 
 #bottom-bar {
-    width:100vw;
+    width:100%;
     height:16em;
     margin:12em 0 0 0;
     background-color: #FAFAFA;
@@ -758,7 +821,21 @@ html, body {
 }
 
 #equivalence {
+    width:auto;
     height:30em;
+}
+
+#wrapper svg {
+    overflow:visible; /* the time label sits left of the axis, outside the drawing's box */
+}
+
+[id^="slider-"] svg {
+    overflow:visible; /* the handle can rise above the box */
+}
+
+#slider-mass svg, #slider-radius svg {
+    flex:0 1 auto;
+    min-width:0;
 }
 
 #straight-lines {
@@ -1054,30 +1131,314 @@ sup {
     }	
 }
 
-/* best viewed */
+/* the drawings start to shrink: the photon tube's panel follows them */
 
-#best-viewed {
-    position:fixed;
-    top:70vh;
-    z-index : 50;
-    text-align:center;
-    margin:0 0 0 50vw;
-    width:70vw;
-    transform:translate(-50%,0);
-    font-size:24px;
-    font-weight:600;
-    font-family: 'Roboto', sans-serif;
-    background-color:rgb(44, 44, 44);
-    color:rgb(230, 230, 230);
-    padding:1em 1.5em;
-    border-radius: 1.5em;
-    box-shadow: 0 8px 15px rgba(128, 128, 128, 0.75);
-
-    display:none;
+@media(max-width:1240px) {
+    .photon-tube-viz {
+        align-self:flex-start;
+        height:auto;
+        padding:2em 1em 0 1em;
+    }
 }
 
-@media(max-width:950px) {
-    #best-viewed {
-        display:block;
+/* Tablets in portrait and phones: one column, each drawing under its text */
+
+@media(max-width:900px) {
+
+    :root {
+        --side: 6vw;
+    }
+
+    .when-beside {
+        display:none;
+    }
+
+    .when-stacked {
+        display:inline;
+    }
+
+    #title-container {
+        margin:4em auto 0 auto;
+    }
+
+    #title-container, #abstract, #footnotes, #references, #contributions, .left-aligned-container, .right-aligned-container {
+        width:calc(100% - 2 * var(--side));
+        max-width:44em;
+        margin-left:auto;
+        margin-right:auto;
+    }
+
+    #abstract {
+        margin-bottom:6em;
+    }
+
+    #top-banner-range {
+        width:min(18em, 60vw);
+    }
+
+    .left-aligned-container, .right-aligned-container {
+        flex-direction:column;
+        overflow:visible;
+        padding:0 0 6.5em 0;
+    }
+
+    .left-aligned-text, .right-aligned-text {
+        width:auto;
+        overflow:visible;
+    }
+
+    .left-aligned-viz, .right-aligned-viz, #sticky-viz-5, #sticky-viz-8, #sticky-viz-11, #sticky-viz-13, #sticky-viz-16,
+    #sticky-viz-17, #sticky-viz-18, #sticky-viz-20, #sticky-viz-21 {
+        position:static;
+        order:2;
+        align-items:center;
+        width:100%;
+        height:auto;
+        margin:0;
+        padding:0;
+    }
+
+    .paragraphs, #pinned-container-13 .left-aligned-text .paragraphs, #pinned-container-15 .left-aligned-text .paragraphs,
+    #pinned-container-16 .left-aligned-text .paragraphs, #pinned-container-20 .right-aligned-text .paragraphs {
+        margin:0;
+        padding:1.5em 0 2.5em 0;
+    }
+
+    .reveal + .reveal {
+        margin-top:3em;
+    }
+
+    #moves-at-c, #worldlines-apple {
+        padding-top:0;
+    }
+
+    #equivalence {
+        height:auto;
+        width:min(100%, 22em);
+    }
+
+    /* the big words between chapters */
+
+    .simultaneous, .accelerate, .light-move {
+        height:auto;
+        padding:3em 0 9em 0;
+    }
+
+    #what-is, #question-mark, #lets, #how-does, #move {
+        font-size:7vw;
+    }
+
+    .video-container {
+        width:88%;
+        margin:1.5em 0 0 0;
+    }
+
+    #question-mark, #move {
+        margin-top:0;
+    }
+
+    /* photon tube */
+
+    .photon-tube {
+        margin:2em auto 9em auto;
+        width:calc(100% - 2 * var(--side));
+        max-width:44em;
+    }
+
+    .photon-tube-title {
+        font-size:clamp(1.6em, 6.4vw, 3em);
+        line-height:1.2em;
+    }
+
+    .photon-tube-content {
+        flex-direction:column;
+        margin:2.5em 0 0 0;
+    }
+
+    .photon-tube-text {
+        width:auto;
+    }
+
+    .photon-tube-para {
+        padding:0 0 1.5em 0;
+    }
+
+    .photon-tube-viz {
+        width:100%;
+        box-sizing:border-box;
+        margin:1em 0 0 0;
+        padding:1.5em 0.8em 0.5em 0.8em;
+    }
+
+    #bottom-bar {
+        margin:8em 0 0 0;
+        padding:4em var(--side);
+        height:auto;
+    }
+
+    #footnotes li, #references li, #contributions li {
+        overflow-wrap:anywhere;
+    }
+
+    #footnotes .h1-big, #references .h1-big, #contributions .h1-big {
+        line-height:1.1em;
+    }
+}
+
+/* Phones. The drawings are cropped here too (Javascript/responsive.js, same width), and their lettering is made larger, as
+   they're drawn at about half size. */
+
+@media(max-width:600px) {
+
+    .wide-only {
+        display:none;
+    }
+
+    #title-container {
+        margin-top:3em;
+    }
+
+    #title {
+        font-size:clamp(2.4em, 12.5vw, 4em);
+        line-height:1.1em;
+    }
+
+    #visually-understanding {
+        font-size:1em;
+        line-height:1.6em;
+    }
+
+    #abstract {
+        margin-bottom:4em;
+    }
+
+    /* banner: a shorter one, everything in it smaller */
+
+    #both-strips {
+        height:20em;
+    }
+
+    #banner-ship {
+        transform:scale(0.6);
+    }
+
+    #rocket-png-banner {
+        image-rendering:auto;
+    }
+
+    #banner-blue-2-top, #banner-blue-3-top, #banner-white-top, #banner-blue-2-bottom, #banner-blue-3-bottom, #banner-white-bottom {
+        --wave: 1280px;
+        height:100px;
+    }
+
+    #stars-div {
+        --wave: 2495px;
+        background-size:var(--wave) auto;
+    }
+
+    .left-aligned-container, .right-aligned-container {
+        padding-bottom:5em;
+    }
+
+    /* drawings take the whole width of the screen, less a sliver */
+
+    .left-aligned-viz, .right-aligned-viz {
+        margin:0 calc(0.5em - var(--side)) !important;
+        width:calc(100% + 2 * var(--side) - 1em) !important;
+    }
+
+    #light-propagation-svg {
+        --wave: 1000px;
+        height:14em;
+    }
+
+    #light-prop-left-rect, #light-prop-right-rect {
+        width:1em;
+        box-shadow:0 0 25px 25px rgb(255, 255, 255);
+    }
+
+    .simultaneous, .accelerate, .light-move {
+        padding:2em 0 6em 0;
+    }
+
+    .photon-tube {
+        margin-bottom:6em;
+    }
+
+    /* lettering */
+
+    #through-time text {
+        font-size:26px;
+    }
+
+    #photontubecontainerstationary svg > text, #photontubecontainer svg > text {
+        font-size:25px;
+    }
+
+    #photontubecontainer .tick text, #slider-tube .tick text {
+        font-size:18px;
+    }
+
+    #wrapper .tick text {
+        font-size:15px;
+    }
+
+    #slider-speedometer .tick text {
+        font-size:14px;
+    }
+
+    #slider-tube .tick:nth-of-type(even) text {
+        display:none;
+    }
+
+    .label-shwarzchild-radius, .label-shwarzchild-radius-dynamic, .label-event-horizon, .label-event-horizon-2 {
+        font-size:0.7em;
+    }
+
+    /* the label goes over its slider */
+
+    #slider-mass, #slider-radius {
+        flex-direction:column;
+        align-items:center;
+        gap:0.6em;
+        width:100%;
+        margin:0 0 1em 0;
+    }
+
+    #footnotes ol, #references ol, #contributions ol {
+        padding-left:1.4em;
+    }
+}
+
+/* fingers: larger handles */
+
+@media(pointer:coarse) {
+
+    #top-banner-range {
+        margin:0.8em 0;
+    }
+
+    #top-banner-range::-webkit-slider-thumb {
+        width:26px;
+        height:26px;
+    }
+
+    #top-banner-range::-moz-range-thumb {
+        width:26px;
+        height:26px;
+    }
+
+    .left-aligned-viz .slider .handle, .right-aligned-viz .slider .handle, .photon-tube-viz .slider .handle {
+        transform:scale(1.5);
+    }
+
+    #reload-button, #reload-button-lightbending {
+        padding:12px 18px;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    .reveal {
+        transition:none;
     }
 }

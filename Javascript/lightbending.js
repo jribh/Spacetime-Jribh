@@ -31,8 +31,9 @@ async function lightBending() {
 
     const rendererEmbedding = new THREE.WebGLRenderer({antialias : true});
 
-    rendererEmbedding.setSize(dimensions.width, dimensions.height - dimensions.margin.top - dimensions.margin.bottom);
     embeddingLightBendingDiv.appendChild(rendererEmbedding.domElement);
+
+    Viz.fitCanvas(embeddingLightBendingDiv, dimensions.width, dimensions.height - dimensions.margin.top - dimensions.margin.bottom, [rendererEmbedding]);
 
     const lightsEmbedding = new THREE.HemisphereLight(0xFFFFFF, 1);
     sceneEmbedding.add(lightsEmbedding);
@@ -46,6 +47,9 @@ async function lightBending() {
 
     const controls = new THREE.OrbitControls(cameraEmbedding, rendererEmbedding.domElement);
     controls.enableZoom = false;
+    controls.enableKeys = false; // the arrow keys scroll the page
+
+    Viz.letPageScroll(embeddingLightBendingDiv);
 
     
 
@@ -234,9 +238,14 @@ async function lightBending() {
 
     // rendering function 
 
+    const onScreen = Viz.onScreen(embeddingLightBendingDiv);
+
     function animateEmbedding() {
 
         requestAnimationFrame(animateEmbedding);
+
+        if(!onScreen()) return;
+
         rendererEmbedding.render(sceneEmbedding , cameraEmbedding);
 
     }
